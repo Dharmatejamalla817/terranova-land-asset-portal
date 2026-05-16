@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Terranova Land Asset Console</title>
+    <link href="[https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/style.min.css](https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/style.min.css)" rel="stylesheet">
+    <style>
+        body { transition: background-color 0.5s ease; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; font-family: system-ui, sans-serif; }
+        .app-container { width: 100%; max-width: 480px; }
+        .card { border: none; border-radius: 24px; box-shadow: 0 20px 40px rgba(0,0,0,0.04); transition: all 0.4s ease; }
+        .hidden-step { opacity: 0; max-height: 0; overflow: hidden; transform: translateY(15px); transition: all 0.5s ease; }
+        .reveal-step { opacity: 1; max-height: 600px; transform: translateY(0); margin-top: 1.5rem; }
+        .plot-badge { padding: 6px 12px; border-radius: 8px; font-weight: 600; font-size: 13px; }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <!-- CORE CONSOLE CARD -->
+    <div id="mainCard" class="card p-4 bg-white">
+        
+        <!-- DYNAMIC SITUATIONAL HEADER -->
+        <div id="uiHeader" class="mb-4">
+            <!-- Dynamically populated by backend status -->
+        </div>
+
+        <!-- STEP 1: ZERO-KNOWLEDGE SPATIAL SELECTION (GUEST WORKSPACE) -->
+        <div id="step1Container">
+            <label class="form-label small fw-bold text-uppercase tracking-wider text-secondary mb-2">Available Land Parcels</label>
+            <select id="blueprintSelection" class="form-select form-select-lg py-3 fs-6" onchange="handlePlotSelection()">
+                <option value="" disabled selected hidden>Select a plot location to inspect...</option>
+                <option value="Plot #104 - Sector A (Commercial Zoned)">Plot #104 - Sector A (Commercial Zoned) [50x100 sq ft]</option>
+                <option value="Plot #212 - Ridge View (Residential Premium)">Plot #212 - Ridge View (Residential Premium) [80x120 sq ft]</option>
+                <option value="Plot #089 - Coastal Rim (High-Margin Light Industrial)">Plot #089 - Coastal Rim (High-Margin Light Industrial) [100x150 sq ft]</option>
+            </select>
+        </div>
+
+        <!-- STEP 2: COGNITIVE LOAD REDUCER (REVEALED SECURE SIGN-UP) -->
+        <div id="step2Container" class="hidden-step">
+            <div class="p-3 bg-light rounded-4 mb-4 small text-secondary border border-light-subtle">
+                📍 <span class="fw-bold text-dark">Selected Holding:</span> <span id="holdingDetails" class="text-primary">None</span>
+            </div>
+            
+            <div class="mb-3">
+                <label class="form-label small fw-semibold">Investor Username</label>
+                <input type="text" id="username" class="form-control py-2.5" placeholder="e.g. land_titan">
+            </div>
+            <div class="mb-3">
+                <label class="form-label small fw-semibold">Secure Email Address</label>
+                <input type="email" id="email" class="form-control py-2.5" placeholder="investor@domain.com">
+            </div>
+            <div class="mb-4">
+                <label class="form-label small fw-semibold">Access Password</label>
+                <input type="password" id="password" class="form-control py-2.5" placeholder="••••••••">
+            </div>
+            
+            <button onclick="finalizeAccount()" class="btn btn-primary w-100 py-2.5 fw-bold rounded-3 shadow-sm">Secure Plot Allocation</button>
+            <div id="responseMessage" class="mt-3 text-center small fw-bold"></div>
+        </div>
+
+    </div>
+</div>
+
+<script>
+// 1. Fetch real-time environmental context from Flask backend on page load
+window.onload = async function() {
+    try {
+        const response = await fetch('/get-status');
+        const data = await response.json();
+        applySituationalRules(data.situation);
+    } catch (error) {
+        console.error("Context fetch failed, defaulting to stable state.");
+        applySituationalRules('morning');
+    }
+};
+
+// 2. Morph the layout structure instantly depending on backend parameters
+function applySituationalRules(situation) {
+    const header = document.getElementById('uiHeader');
+    const body = document.body;
+    const card = document.getElementById('mainCard');
+
+    if (situation === 'morning') {
+        body.style.backgroundColor = "#f1f5f9";
+        header.innerHTML = `
+            <div class="d-flex align-items-center justify-content-between">
+                <div>
+                    <span class="plot-badge bg-primary-subtle text-primary">☀️ Survey Active</span>
+                    <h4 class="fw-bold text-slate-900 mt-2 mb-0">Drone Operations Dashboard</h4>
+                </div>
+                <span class="fs-2">🚁</span>
+            </div>
+            <p class="text-secondary small mt-1">Site visibility optimal. Real-time satellite mapping data active.</p>
+        `;
+    } 
+    else if (situation === 'crisis') {
+        body.style.backgroundColor = "#fef2f2";
+        card.style.boxShadow = "0 25px 50px rgba(220, 38, 38, 0.08)";
+        header.innerHTML = `
+            <div class="d-flex align-items-center justify-content-between text-danger">
+                <div>
+                    <span class="plot-badge bg-danger text-white">🚨 Allocation Lock</span>
+                    <h4 class="fw-bold text-danger mt-2 mb-0">Simultaneous Hold Warning</h4>
+                </div>
+                <span class="fs-2">🔒</span>
+            </div>
+            <div class="alert alert-danger py-2 px-3 small mt-2 border-0 rounded-3">
+                Another institutional network connection is currently evaluating this sector. Lock your choices immediately.
+            </div>
+        `;
+    } 
+    else if (situation === 'evening') {
+        body.style.backgroundColor = "#0f172a";
+        card.style.backgroundColor = "#1e293b";
+        card.className = "card p-4 text-white";
+        header.innerHTML = `
+            <div class="d-flex align-items-center justify-content-between">
+                <div>
+                    <span class="plot-badge bg-slate-700 text-slate-300">🌙 Portfolio Closed</span>
+                    <h4 class="fw-bold text-white mt-2 mb-0">Sapphire Asset Desk</h4>
+                </div>
+                <span class="fs-2">💎</span>
+            </div>
+            <p class="text-muted small mt-1">Trading desk suspended. Displays show gross evaluation analytics.</p>
+        `;
+    }
+}
+
+// 3. Progressive Disclosure Trigger
+function handlePlotSelection() {
+    const selection = document.getElementById('blueprintSelection').value;
+    sessionStorage.setItem('tempGuestAction', selection);
+    document.getElementById('holdingDetails').innerText = selection;
+    
+    // Smoothly slide Step 2 open
+    document.getElementById('step2Container').classList.add('reveal-step');
+}
+
+// 4. Final Submission Gateway
+async function finalizeAccount() {
+    const usernameInput = document.getElementById('username').value;
+    const emailInput = document.getElementById('email').value;
+    const passwordInput = document.getElementById('password').value;
+    const currentGuestData = sessionStorage.getItem('tempGuestAction') || "None";
+    const messageDiv = document.getElementById('responseMessage');
+
+    messageDiv.innerText = "Securing allocation slots...";
+    messageDiv.className = "mt-3 text-center small text-secondary";
+
+    const response = await fetch('/register', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ 
+            username: usernameInput, 
+            email: emailInput, 
+            password: passwordInput,
+            guestData: currentGuestData
+        })
+    });
+
+    const result = await response.json();
+    
+    if (response.status === 201) {
+        messageDiv.innerText = result.message;
+        messageDiv.className = "mt-3 text-center small text-success";
+        sessionStorage.clear();
+    } else {
+        messageDiv.innerText = result.message;
+        messageDiv.className = "mt-3 text-center small text-danger";
+    }
+}
+</script>
+
+</body>
+</html>
